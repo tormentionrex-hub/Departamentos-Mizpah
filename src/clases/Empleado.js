@@ -5,6 +5,6 @@ class Empleado {
     }
 
     mostrarInfo() { //Metodo este muestra la info del empleado
-        console.log("Nombre: " + this.nombre + " | Puesto: " + this.puesto);
+        console.log("Nombre: " + this.nombre + ", Su Puesto: " + this.puesto);
     }
 }

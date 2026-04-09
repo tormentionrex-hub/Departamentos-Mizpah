@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Sistema de Empresa</title>
+</head>
+
+<body>
+
+    <script src="../clases/Empleado.js"></script>
+    <script src="../clases/Departamento.js"></script>
+    <script src="../clases/Empresa.js"></script>
+
+    <div>
+        <script>
+            const empresa = new Empresa("Arreglos Gonza");
+            const datosGuardados = localStorage.getItem("empresa");
+
+            if (datosGuardados !== null) {
+                const datos = JSON.parse(datosGuardados);
+                empresa.nombre = datos.nombre;
+                datos.departamentos.forEach(departamento => {
+                    const depto = new Departamento(departamento.nombre);
+                    if (departamento.empleados) {
+                        departamento.empleados.forEach(empleado => depto.agregarEmpleado(new Empleado(empleado.nombre, empleado.puesto)));
+                    }
+                    empresa.agregarDepartamento(depto);
+                });
+            }
+
+            function guardarDatos() {
+                const datos = {
+                    nombre: empresa.nombre,
+                    departamentos: empresa.departamentos.map(dep => ({
+                        nombre: dep.nombre,
+                        empleados: dep.empleados.map(emp => ({
+                            nombre: emp.nombre,
+                            puesto: emp.puesto
+                        }))
+                    }))
+                };
+                localStorage.setItem("empresa", JSON.stringify(datos));
+            }
+
+            let opcion = "";
+
+            while (opcion !== "4") {
+                opcion = prompt(" MENÚ  1. Crear departamento 2. Agregar empleado 3. Mostrar información de la empresa 4. Salir");
+
+                if (opcion === "1") {
+                    const nombre = prompt("Nombre del departamento:");
+                    empresa.agregarDepartamento(new Departamento(nombre));
+                    guardarDatos();
+
+                } else if (opcion === "2") {
+                    if (empresa.departamentos.length === 0) {
+                        alert("No hay departamentos.");
+                    } else {
+                        let lista = "";
+                        empresa.departamentos.forEach((departamento, indice) => lista += (indice + 1) + ". " + departamento.nombre + " ");
+                        const indice = +prompt("A que departamento? " + lista) - 1;
+                        if (indice >= 0 && indice < empresa.departamentos.length) {
+                            const empleado = new Empleado(prompt("Nombre:"), prompt("Puesto:"));
+                            empresa.departamentos[indice].agregarEmpleado(empleado);
+                            guardarDatos();
+                        } else {
+                            alert("Departamento invalido.");
+                        }
+                    }
+
+                } else if (opcion === "3") {
+                    empresa.mostrarEmpresa();
+                }
+            }
+        </script>
+    </div>
+
+</body>
+
+</html>
